@@ -15,7 +15,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
   if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).catch(() => caches.match('/offline.html')));
+    event.respondWith(fetch(request).catch(() => caches.match('/').then(shell => shell || caches.match('/offline.html'))));
     return;
   }
   if (!SHELL.includes(url.pathname) || url.search) return;
