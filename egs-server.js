@@ -125,8 +125,8 @@ const MSG = {
   denied: 'You do not have permission to do that.',
   generic: 'Something went wrong. Please try again.',
 };
-const STATIC = { '/': 'index.html', '/index.html': 'index.html', '/app.js': 'app.js', '/app.css': 'app.css' };
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
+const STATIC = { '/': 'index.html', '/index.html': 'index.html', '/app.js': 'app.js', '/app.css': 'app.css', '/manifest.webmanifest': 'manifest.webmanifest', '/offline.html': 'offline.html', '/sw.js': 'sw.js', '/icons/egs-icon.svg': 'icons/egs-icon.svg' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8', '.svg': 'image/svg+xml' };
 const KINDS = ['book', 'note', 'past_question', 'quiz', 'guide', 'career', 'scholarship', 'internship', 'certification', 'skill', 'resource'];
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'";
 
