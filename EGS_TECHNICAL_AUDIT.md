@@ -71,3 +71,24 @@ This is a source review, not a penetration test or proof that production environ
 6. Add durable student-progress sync/backup only after data model and privacy review.
 7. Run syntax, regression, auth, reset, route, migration and manual mobile tests.
 8. Ask for explicit approval before any production deployment or paid-provider activation.
+
+
+## Work-branch implementation update (2026-12-24)
+
+The isolated work branch now includes an initial, not-yet-deployed AI feature implementation:
+
+- Added migration `003_ai_usage.sql` for per-user daily AI request accounting.
+- Added `POST /api/learning/ai` for tutor and translation tasks.
+- The endpoint requires a signed-in account and respects the existing subscription-enforcement setting.
+- The endpoint reads `AI_API_KEY` (or `GROQ_API_KEY`) only from server environment variables. No provider key is stored in the repository.
+- Added an application-wide daily cap (default 70), a per-user daily cap (20), and an IP burst limit (5 requests/minute).
+- Added an AI tutor adapter to the existing tutor screen. When no server model is configured or the visitor is signed out, the old local rule-based demo remains clearly identified.
+- Added a Translator section with source/target language selection, original text, translated result and copy action. Initial languages: English, French, Arabic, Portuguese, Spanish, Swahili, Hausa, Yoruba, Igbo, German, Chinese and Hindi.
+- Added optional Render environment declarations for the AI key, base URL, model and daily cap. The key value is intentionally not supplied.
+- Added `EGS_AI_PROVIDER_SETUP.md` with free-tier, privacy and activation instructions.
+
+Validation performed on the work branch:
+- The full generated server bundle passed JavaScript syntax parsing after the changes.
+- The embedded browser application JavaScript passed JavaScript syntax parsing.
+- These are static syntax checks only. The application has not been started against a test database, and no live provider request, browser test, account test, or production deployment has been performed.
+- The AI provider is not active until a secret key is configured in the hosting dashboard and the updated branch is deployed.
