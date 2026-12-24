@@ -459,7 +459,7 @@ function createApp(cfg) {
 
   // ===================== EGS AI STUDY TOOLS =====================
   // Provider credentials are read only from server environment variables.
-  route('POST', '/api/learning/ai', { auth: 'user', access: true }, async c => {
+  route('POST', '/api/learning/ai', { auth: 'user', access: cfg.enforced }, async c => {
     if (!cfg.aiApiKey) throw new HttpError(503, 'The EGS AI service is not configured yet.');
     limit('ai-ip:' + c.ip, 5, 60e3, 'Please wait a moment before sending another AI request.');
     const task = String(c.body.task || '');
