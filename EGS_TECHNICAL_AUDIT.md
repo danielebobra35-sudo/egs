@@ -1,0 +1,97 @@
+# EGS Technical Audit (read-only baseline)
+
+Date: 2026-12-24
+Repository: danielebobra35-sudo/egs
+Audited baseline commit: 3f9f39046fed92ede9ff58e1567b5e037c5a8887
+Working branch: work/ai-tutor-translator-20261224
+
+## Repository shape
+
+The default branch contains four root files:
+- `Ebobra's Guide to Success (1).html`
+- `egs-server.js`
+- `package.json`
+- `render.yaml`
+
+The running application is primarily packaged in `egs-server.js`. It embeds database migrations, server modules, and the browser files (`index.html`, `app.js`, `app.css`) inside a generated bundle. The `package.json` start script runs `node egs-server.js` and requires Node >=22.13.0.
+
+There is no separate test directory, standalone source tree, service worker, or PWA manifest in the current GitHub root listing. This differs from the previously supplied frontend ZIP; that ZIP must not be used to replace the GitHub project.
+
+## Existing server capabilities
+
+The server contains routes for:
+- Health/config and current-session information.
+- Student signup, login, logout, logout-all, password change, password-reset request and password reset.
+- Student dashboard, catalogue/resources, authorised resource downloads, goals and profile updates.
+- Owner login, student administration, promo/access management, payment operations, resources, announcements and audit history.
+
+Security controls visible in source include scrypt password hashing, hashed random session tokens, HttpOnly/SameSite cookies, optional Secure cookies, origin/Fetch Metadata checks on state-changing API requests, API no-store headers, security headers, request-size limits, rate limits, persistent owner-login lockouts, SQLite foreign-key enforcement, transactional migrations, and append-only audit-log triggers.
+
+This is a source review, not a penetration test or proof that production environment settings are correct.
+
+## Important gaps and checks
+
+### AI tutor
+- The browser tutor uses `TutorBackend.reply: async (msg, ctx) => localTutor(msg, ctx)`.
+- The tutor UI itself says it is a rule-based demo.
+- No server-side AI tutor route or configured model-provider key was found.
+- The tutor should be upgraded through a server-side adapter; provider keys must never enter browser JavaScript.
+
+### Translator
+- No translation endpoint or built-in translator was found.
+- Add it as a feature inside the existing EGS interface, not a separate app.
+- Preserve equations, symbols, numbers and units; show original and translated text together.
+- Do not promise offline translation until an actual offline translation model is packaged and tested.
+
+### Account recovery email
+- Password-reset tokens are random, stored as hashes, single-use and expire after one hour.
+- Email delivery uses Resend only when both `RESEND_API_KEY` and `MAIL_FROM` are configured in the hosting environment.
+- The checked-in Render blueprint does not define those two values. They may be set manually in the host dashboard; that has not been verified.
+- The current mail helper catches network exceptions and does not check the provider's HTTP success status. The reset route still returns the generic success message. Add reliable delivery-result handling and a safe operational alert without revealing whether an account exists.
+- Do not ask the user to paste API keys into chat or commit them to GitHub.
+
+### Student progress and storage
+- Browser learning state is saved under `egs_state_v1` in localStorage.
+- This means learning progress can be lost if browser/app data is cleared or the device is lost. Server-side account authentication does not by itself guarantee that all learning progress is backed up or synced.
+- Plan a privacy-conscious, authenticated progress-sync feature and backup/export path before relying on cloud recovery.
+
+### Deployment and cost
+- `render.yaml` describes a Render web service with a Starter plan and a 1 GB persistent disk.
+- This is deployment configuration only; it does not prove that a live service exists or that it is currently healthy.
+- Production configuration requires an HTTPS public URL and owner email/code values. The blueprint generates the session secret and promo pepper.
+- No hosting dashboard, environment secrets, active service status, or actual live URL was inspected. No deployment or billing change was made.
+
+## Next safe implementation sequence
+
+1. Inspect the remaining tutor UI/action wiring and generated-bundle boundaries; capture baseline tests.
+2. Improve password-reset email delivery reporting and operational checks without weakening account privacy.
+3. Implement a configurable, server-only AI adapter with strict limits, timeout, cost controls, and graceful unavailable state.
+4. Connect the existing tutor screen to the adapter, keeping local demo fallback clearly labelled.
+5. Add the translator screen and server route with language validation, text-size limits, and equation-preservation tests.
+6. Add durable student-progress sync/backup only after data model and privacy review.
+7. Run syntax, regression, auth, reset, route, migration and manual mobile tests.
+8. Ask for explicit approval before any production deployment or paid-provider activation.
+
+
+## Work-branch implementation update (2026-12-24)
+
+The isolated work branch now includes an initial, not-yet-deployed AI feature implementation:
+
+- Added migration `003_ai_usage.sql` for per-user daily AI request accounting.
+- Added `POST /api/learning/ai` for tutor and translation tasks.
+- The endpoint requires a signed-in account and respects the existing subscription-enforcement setting.
+- The endpoint reads `AI_API_KEY` (or `GROQ_API_KEY`) only from server environment variables. No provider key is stored in the repository.
+- Added an application-wide daily cap (default 70), a per-user daily cap (20), and an IP burst limit (5 requests/minute).
+- Added an AI tutor adapter to the existing tutor screen. When no server model is configured or the visitor is signed out, the old local rule-based demo remains clearly identified.
+- Added a Translator section with source/target language selection, original text, translated result and copy action. Initial languages: English, French, Arabic, Portuguese, Spanish, Swahili, Hausa, Yoruba, Igbo, German, Chinese and Hindi.
+- Added optional Render environment declarations for the AI key, base URL, model and daily cap. The key value is intentionally not supplied.
+- Added `EGS_AI_PROVIDER_SETUP.md` with free-tier, privacy and activation instructions.
+
+Validation performed on the work branch:
+- The full generated server bundle passed JavaScript syntax parsing after the changes.
+- The embedded browser application JavaScript passed JavaScript syntax parsing.
+- These are static syntax checks only. The application has not been started against a test database, and no live provider request, browser test, account test, or production deployment has been performed.
+- The AI provider is not active until a secret key is configured in the hosting dashboard and the updated branch is deployed.
+
+
+Automated validation result: GitHub Actions run 51564801830 completed successfully on 2026-12-24. It ran `npm test`, including server/browser syntax checks, AI/translator wiring checks, and SQLite migration/usage-accounting tests. Live provider and browser tests are still pending.
