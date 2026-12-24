@@ -47,3 +47,19 @@ Baseline commit: 3f9f39046fed92ede9ff58e1567b5e037c5a8887
 - No unapproved paid service or plan change.
 - Complex maths answers should show steps and units and state uncertainty; do not claim perfect accuracy.
 - No deployment to production until the user reviews and approves the change.
+
+
+## Progress checkpoint — 2026-12-24
+
+- [x] Preserve the original main commit with a dedicated backup branch.
+- [x] Create an isolated feature branch; main remains unchanged.
+- [x] Add the initial server-side tutor/translation API, quota migration and browser UI.
+- [x] Add the built-in translator to the existing navigation.
+- [x] Add server-only provider configuration; no key is stored in Git.
+- [x] Add a validation script and GitHub Actions workflow.
+- [x] Open draft PR #2 for review: https://github.com/danielebobra35-sudo/egs/pull/2
+- [ ] Wait for the GitHub Actions validation run.
+- [ ] Run the application and exercise the API against a test database.
+- [ ] Confirm hosting provider and live URL; configure the secret privately only after owner review.
+- [ ] Complete mobile/browser, account, privacy and provider tests.
+- [ ] Obtain explicit approval before merging or deploying.
