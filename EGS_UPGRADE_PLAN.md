@@ -58,7 +58,7 @@ Baseline commit: 3f9f39046fed92ede9ff58e1567b5e037c5a8887
 - [x] Add server-only provider configuration; no key is stored in Git.
 - [x] Add a validation script and GitHub Actions workflow.
 - [x] Open draft PR #2 for review: https://github.com/danielebobra35-sudo/egs/pull/2
-- [ ] Wait for the GitHub Actions validation run.
+- [x] GitHub Actions validation passed (run 51564801830).
 - [ ] Run the application and exercise the API against a test database.
 - [ ] Confirm hosting provider and live URL; configure the secret privately only after owner review.
 - [ ] Complete mobile/browser, account, privacy and provider tests.
