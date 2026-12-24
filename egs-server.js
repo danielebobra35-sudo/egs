@@ -464,16 +464,6 @@ function createApp(cfg) {
     limit('ai-ip:' + c.ip, 5, 60e3, 'Please wait a moment before sending another AI request.');
     const task = String(c.body.task || '');
     if (!['tutor', 'translate'].includes(task)) throw new HttpError(422, 'Choose a valid AI task.');
-    const day = U.lagosToday(clock());
-    tx(() => {
-      run("DELETE FROM ai_usage_daily WHERE day < ?", U.lagosToday(new Date(clock().getTime() - 30 * 864e5)));
-      const total = Number((get('SELECT COALESCE(SUM(requests), 0) AS total FROM ai_usage_daily WHERE day = ?', day) || {}).total || 0);
-      if (total >= cfg.aiDailyLimit) throw new HttpError(429, 'The EGS daily AI allowance has been reached. Please try again tomorrow.');
-      const used = get('SELECT requests FROM ai_usage_daily WHERE day = ? AND user_id = ?', day, c.user.id);
-      if (used && used.requests >= 20) throw new HttpError(429, 'Your daily AI allowance is 20 requests. Please try again tomorrow.');
-      run(`INSERT INTO ai_usage_daily(day, user_id, requests) VALUES (?, ?, 1)
-           ON CONFLICT(day, user_id) DO UPDATE SET requests = requests + 1`, day, c.user.id);
-    });
     let systemPrompt, userPrompt, maxTokens;
     if (task === 'tutor') {
       const message = text(c.body.message, 1, 8000, 'Your question');
@@ -492,12 +482,22 @@ function createApp(cfg) {
       userPrompt = original;
       maxTokens = 1600;
     }
+    const day = U.lagosToday(clock());
+    tx(() => {
+      run("DELETE FROM ai_usage_daily WHERE day < ?", U.lagosToday(new Date(clock().getTime() - 30 * 864e5)));
+      const total = Number((get('SELECT COALESCE(SUM(requests), 0) AS total FROM ai_usage_daily WHERE day = ?', day) || {}).total || 0);
+      if (total >= cfg.aiDailyLimit) throw new HttpError(429, 'The EGS daily AI allowance has been reached. Please try again tomorrow.');
+      const used = get('SELECT requests FROM ai_usage_daily WHERE day = ? AND user_id = ?', day, c.user.id);
+      if (used && used.requests >= 20) throw new HttpError(429, 'Your daily AI allowance is 20 requests. Please try again tomorrow.');
+      run(`INSERT INTO ai_usage_daily(day, user_id, requests) VALUES (?, ?, 1)
+           ON CONFLICT(day, user_id) DO UPDATE SET requests = requests + 1`, day, c.user.id);
+    });
     let response, payload;
     try {
       response = await fetch(cfg.aiBaseUrl + '/chat/completions', {
         method: 'POST', signal: AbortSignal.timeout(25000),
         headers: { Authorization: 'Bearer ' + cfg.aiApiKey, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: cfg.aiModel, messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }], max_tokens: maxTokens })
+        body: JSON.stringify({ model: cfg.aiModel, messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }], max_completion_tokens: maxTokens, ...(task === 'tutor' ? { reasoning_effort: 'high' } : {}) })
       });
       try { payload = await response.json(); } catch { payload = null; }
     } catch (e) {
