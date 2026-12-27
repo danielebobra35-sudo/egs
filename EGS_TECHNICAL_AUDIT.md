@@ -125,3 +125,36 @@ Although the frontend adapter accepts a `ctx` argument and the tutor stores a co
 6. Separately test mathematical notation rendering and the mobile tutor interface.
 
 No tutor-context code change, live AI request, provider activation, merge, or production deployment has been performed in this verification step.
+
+## Tutor-context implementation reconciliation (2026-12-27)
+
+A follow-up inspection of the current work-branch files found that the tutor-context implementation and its isolated HTTP assertions are already present in the branch, despite the earlier section above describing them as unfinished. This section supersedes that earlier “open issue” status.
+
+### Implemented in the current work-branch bundle
+
+- The browser tutor sends up to 10 previous messages from the local conversation log, excluding the just-submitted question. Local roles `u` and `b` are mapped to provider roles `user` and `assistant`.
+- The browser sends only an allowlisted selection of lesson fields: `title`, `course`, `topic`, `l1`, `l2`, `l3`, `f`, `ex` and `chk`.
+- The server accepts no more than 10 history entries, permits only `user` and `assistant` roles, validates each message as text (maximum 2,000 characters), and limits aggregate history text to 8,000 characters.
+- The server validates lesson-context fields as strings, applies per-field limits, and caps combined lesson context at 5,000 characters.
+- Trusted tutor instructions remain in the provider's separate system message. History and lesson context are supplied as data in the user request, and the system prompt explicitly says not to treat them as instructions.
+- No student email, account profile, password, provider key or full mastery map is intentionally included in this tutor context payload.
+- This is request-scoped context sent with each tutor request; it is not durable server-side conversation memory.
+
+### Existing isolated test coverage
+
+The current `scripts/test-ai-http.js` asserts that:
+- prior user/assistant messages reach the local fake provider in the expected order;
+- selected lesson context and course code reach the provider;
+- an unsupported `system` history role is rejected with HTTP 422;
+- history exceeding 10 messages is rejected with HTTP 422;
+- tutor and translator HTTP requests work against the local fake provider;
+- signed-out access is blocked and the public config response does not expose the fake provider key.
+
+The fake provider is local to the test process. These checks do not use Groq, a real API key, production data or the live EGS service.
+
+### Remaining verification
+
+- The current test does not yet explicitly cover aggregate history-size rejection, malformed lesson-context fields, lesson-context aggregate-size rejection, or browser/mobile UI behavior.
+- The automated workflow is configured to run both `npm test` and `node scripts/test-ai-http.js` on pushes and pull requests. A fresh run for this reconciliation has not yet been observed.
+- Real model teaching quality, maths notation rendering, provider compatibility, privacy-notice review and mobile tutor usability remain unverified.
+- No merge, deployment, provider-key configuration or live AI activation is authorised or performed by this update.
