@@ -95,3 +95,33 @@ Validation performed on the work branch:
 
 
 Automated validation result: GitHub Actions run 51564801830 completed successfully on 2026-12-24. It ran `npm test`, including server/browser syntax checks, AI/translator wiring checks, and SQLite migration/usage-accounting tests. Live provider and browser tests are still pending.
+
+
+## Work-branch verification update (2026-12-27)
+
+### Isolated HTTP integration test
+
+- Added `scripts/test-ai-http.js` and wired it into `.github/workflows/validate.yml`.
+- GitHub Actions run 52029519828 completed successfully.
+- The existing `npm test` validation passed.
+- The isolated HTTP test passed signed-out access denial, test student signup/session, tutor and translator request flows, invalid task rejection, simulated provider 429 and empty-response handling, and confirmation that `/api/config` does not expose the provider key.
+- Four calls were made to a local fake provider. No real provider, production database, live EGS service, or real API key was used.
+- This is an isolated HTTP integration test, not a live AI quality test or mobile browser test.
+
+### Tutor behaviour review — open issue
+
+The current AI adapter sends only the latest message and selected mode:
+`{ task: 'tutor', message: msg, mode: UI.tutorMode }`.
+
+Although the frontend adapter accepts a `ctx` argument and the tutor stores a conversation log in `S.log`, neither the prior conversation nor the selected concept/course context is sent to the AI endpoint. The server prompt therefore cannot reliably answer follow-ups such as “explain step 3 again” using the earlier exchange. The local rule-based tutor still uses its own local context; this limitation applies to the server-backed AI path.
+
+### Next required tutor work
+
+1. Add a small, bounded conversation-history payload (recent turns only; validate role and text lengths on the server).
+2. Pass only the relevant selected concept/course fields, with strict field and total-size limits.
+3. Keep server instructions separate from student-supplied history/context so quoted student text cannot override tutor rules.
+4. Add isolated tests proving history/context reach the model request, oversized or malformed history is rejected safely, and no provider key is exposed.
+5. Evaluate teaching quality with a fixed set of university-level maths, physics and meteorology questions. Check workings, units, assumptions, correction of mistakes and follow-up continuity.
+6. Separately test mathematical notation rendering and the mobile tutor interface.
+
+No tutor-context code change, live AI request, provider activation, merge, or production deployment has been performed in this verification step.
