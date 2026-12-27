@@ -16,3 +16,5 @@ jobs:
           node-version: 22.14.0
       - name: Run validation
         run: npm test
+      - name: Run isolated AI HTTP integration test
+        run: node scripts/test-ai-http.js
