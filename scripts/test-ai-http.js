@@ -176,6 +176,31 @@ async function main() {
     });
     assert.equal(longHistory.status, 422, 'History beyond the message-count limit must be rejected');
 
+    const oversizedHistory = await request(base, '/api/learning/ai', {
+      method: 'POST', origin, cookie,
+      body: { task: 'tutor', message: 'Continue', history: Array.from({ length: 5 }, () => ({ role: 'user', content: 'x'.repeat(1700) })) },
+    });
+    assert.equal(oversizedHistory.status, 422, 'History beyond the aggregate text limit must be rejected');
+
+    const malformedContext = await request(base, '/api/learning/ai', {
+      method: 'POST', origin, cookie,
+      body: { task: 'tutor', message: 'Continue', context: { title: 123 } },
+    });
+    assert.equal(malformedContext.status, 422, 'Non-text lesson context fields must be rejected');
+
+    const oversizedContext = await request(base, '/api/learning/ai', {
+      method: 'POST', origin, cookie,
+      body: { task: 'tutor', message: 'Continue', context: {
+        title: 'x'.repeat(1000), course: 'x'.repeat(1000), topic: 'x'.repeat(1000),
+        f: 'x'.repeat(1000), ex: 'x'.repeat(1000), chk: 'x'.repeat(1000),
+      } },
+    });
+    assert.equal(oversizedContext.status, 422, 'Lesson context beyond the aggregate text limit must be rejected');
+
+    const browserScript = await request(base, '/app.js');
+    assert.equal(browserScript.status, 200, 'Browser application script should be served');
+    assert.equal(browserScript.data.raw.includes('EGS_TEST_ONLY_FAKE_KEY'), false, 'Provider key must not appear in browser JavaScript');
+
     const translation = await request(base, '/api/learning/ai', {
       method: 'POST', origin, cookie,
       body: { task: 'translate', sourceLanguage: 'French', targetLanguage: 'English', text: 'bonjour' },
@@ -209,7 +234,9 @@ async function main() {
     console.log('PASS: signed-out access is blocked');
     console.log('PASS: isolated student signup and session');
     console.log('PASS: tutor history and selected lesson context reach the fake provider');
-    console.log('PASS: malformed and oversized tutor history is rejected');
+    console.log('PASS: malformed, count-limited and aggregate-oversized tutor history is rejected');
+    console.log('PASS: malformed and aggregate-oversized lesson context is rejected');
+    console.log('PASS: provider key is absent from browser JavaScript');
     console.log('PASS: tutor and translator HTTP flows with local fake provider');
     console.log('PASS: invalid task, provider 429 and empty response handling');
     console.log('PASS: API config does not expose the provider key');
