@@ -157,7 +157,7 @@ async function main() {
         context: { title: 'Atmospheric pressure', course: 'MTC 205', topic: 'Pressure & wind', f: 'p = F/A' },
       },
     });
-    assert.equal(tutor.status, 200, 'Tutor request should succeed: ' + JSON.stringify(tutor.data));
+    assert.equal(tutor.status, 200, 'Tutor request should succeed: ' + JSON.stringify(tutor.data) + '\\nEGS server output: ' + output);
     assert.match(tutor.data.reply, /TEST TUTOR/, 'Tutor should return simulated provider answer');
     const sentMessages = lastProviderPayload.messages;
     assert.deepEqual(sentMessages.slice(1, 3).map(m => m.role), ['user', 'assistant'], 'Recent history roles and order should reach the provider');
