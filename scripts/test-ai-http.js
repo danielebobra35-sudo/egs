@@ -162,8 +162,8 @@ async function main() {
     const sentMessages = lastProviderPayload.messages;
     assert.deepEqual(sentMessages.slice(1, 3).map(m => m.role), ['user', 'assistant'], 'Recent history roles and order should reach the provider');
     assert.match(sentMessages[1].content, /What is atmospheric pressure/, 'Earlier student question should reach provider');
-    assert.match(sentMessages[2].content, /Selected EGS lesson context/, 'Selected lesson context should reach provider');
-    assert.match(sentMessages[2].content, /MTC 205/, 'Course code should reach provider');
+    assert.match(sentMessages[3].content, /Selected EGS lesson context/, 'Selected lesson context should reach provider');
+    assert.match(sentMessages[3].content, /MTC 205/, 'Course code should reach provider');
 
     const badHistory = await request(base, '/api/learning/ai', {
       method: 'POST', origin, cookie,
