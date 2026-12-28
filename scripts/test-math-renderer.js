@@ -53,15 +53,12 @@ assert.ok(!malformed.includes('<img'), 'malformed maths must not emit raw HTML')
 
 
 const scriptCases = [
-  ['$x_i^2 (' + cases.length + ' notation cases, edge cases, and HTML escaping).');
-, '<msup><msub><mi>x</mi><mrow><mi>i</mi></mrow></msub><mrow><mn>2</mn></mrow></msup>', 'subscript followed by superscript'],
-  ['$x^2_i (' + cases.length + ' notation cases, edge cases, and HTML escaping).');
-, '<msub><msup><mi>x</mi><mrow><mn>2</mn></mrow></msup><mrow><mi>i</mi></mrow></msub>', 'superscript followed by subscript'],
-  ['$\\frac{x_i^2}{y_0} (' + cases.length + ' notation cases, edge cases, and HTML escaping).');
-, '<msup><msub><mi>x</mi>', 'combined scripts inside a fraction'],
+  ['$x_i^2$', '<msup><msub><mi>x</mi><mrow><mi>i</mi></mrow></msub><mrow><mn>2</mn></mrow></msup>', 'subscript followed by superscript'],
+  ['$x^2_i$', '<msub><msup><mi>x</mi><mrow><mn>2</mn></mrow></msup><mrow><mi>i</mi></mrow></msub>', 'superscript followed by subscript'],
+  ['$\\frac{x_i^2}{y_0}$', '<msup><msub><mi>x</mi>', 'combined scripts inside a fraction'],
 ];
 for (const [input, expected, label] of scriptCases) {
   assert.ok(render(input).includes(expected), label + ' should render with nested MathML scripts');
 }
 
-console.log('Tutor maths renderer tests passed (' + cases.length + ' notation cases, edge cases, and HTML escaping).');
+console.log('Tutor maths renderer tests passed (' + (cases.length + edgeCases.length + scriptCases.length) + ' notation and regression cases, including HTML escaping).');
