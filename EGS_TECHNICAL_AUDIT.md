@@ -190,3 +190,13 @@ No UI or rendering code was changed as part of this review. No external scripts,
 - Static JavaScript syntax checks passed for the complete server bundle and embedded browser app after this change. A focused in-memory check produced MathML output for powers, fractions, roots, subscripts and Greek letters.
 - This is a lightweight first renderer, not full KaTeX/MathJax compatibility. Matrices, aligned equation environments, complex nested LaTeX and all TeX commands are not yet supported. Native MathML display varies by browser; Android device/browser testing remains outstanding.
 - No external dependency, CSP relaxation, provider activation, merge or production deployment was made. Automated GitHub Actions results for this new commit have not yet been confirmed.
+
+
+## Extended tutor maths layouts and automated checks (2026-12-28)
+
+- Extended the local MathML renderer with matrix, parenthesized/bracketed matrix, aligned/align, and cases environments using table-based MathML.
+- Added `scripts/test-math-renderer.js` to exercise powers, subscripts, fractions, square roots, Greek letters, matrices, aligned workings, cases and ordinary-text HTML escaping.
+- Added the renderer test script to the GitHub Actions validation workflow.
+- Focused in-memory checks against the embedded renderer confirmed expected MathML structures for matrix, pmatrix, aligned and cases examples, as well as existing fraction/root/power/subscript/Greek notation.
+- The committed Node test script's syntax and test-case escaping were inspected. It has not yet been executed by GitHub Actions in this session; CI result is pending.
+- Still outstanding: actual Android browser rendering, broader TeX coverage (including robust nested environments and complex arrays), accessibility review and performance review on low-end devices.
