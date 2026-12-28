@@ -158,3 +158,24 @@ The fake provider is local to the test process. These checks do not use Groq, a 
 - The automated workflow is configured to run both `npm test` and `node scripts/test-ai-http.js` on pushes and pull requests. A fresh run for this reconciliation has not yet been observed.
 - Real model teaching quality, maths notation rendering, provider compatibility, privacy-notice review and mobile tutor usability remain unverified.
 - No merge, deployment, provider-key configuration or live AI activation is authorised or performed by this update.
+
+## Tutor UI and mathematics-formatting review (2026-12-28)
+
+### Findings from the current embedded browser app
+
+- The tutor page displays the latest 24 local conversation entries in a scrollable message panel.
+- Tutor message content is HTML-escaped before display. This is a useful protection against student/model text being interpreted as HTML.
+- No KaTeX, MathJax, or other dedicated mathematical notation renderer was found in the current app bundle.
+- As a result, mathematical expressions returned as plain text may display, but LaTeX-style expressions are not guaranteed to render as readable equations. Fractions, roots, matrices, aligned multi-line workings and some symbols need a deliberate rendering solution.
+- The tutor screen is responsive in its existing layout, but this source inspection is not a substitute for testing on actual Android screen sizes and keyboards.
+- Tutor replies are stored in the existing local app state log. The AI provider receives only the bounded recent context described above; this does not establish server-side durable conversation memory.
+
+### Next recommended work
+
+1. Choose a safe, lightweight math-rendering approach compatible with the current Content Security Policy and offline/local app behavior.
+2. Preserve HTML escaping and sanitize/strictly constrain any rendered math input. Do not insert raw model HTML into the page.
+3. Add tests and sample expressions for inline math, fractions, roots, powers, subscripts, Greek letters and multi-step calculations.
+4. Test the tutor page on narrow Android screens, including long equations and the on-screen keyboard.
+5. Keep the local tutor functional and provide a readable plain-text fallback if mathematical rendering is unavailable.
+
+No UI or rendering code was changed as part of this review. No external scripts, new dependencies, provider activation, merge or deployment were performed.
