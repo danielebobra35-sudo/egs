@@ -19,13 +19,13 @@ const render = new Function('esc', helper + '\nreturn renderTutorText;')(esc);
 const cases = [
   ['$x^2$', '<msup>', 'powers'],
   ['$v_0$', '<msub>', 'subscripts'],
-  ['$\\\\frac{a}{b}$', '<mfrac>', 'fractions'],
-  ['$\\\\sqrt{x}$', '<msqrt>', 'square roots'],
-  ['$\\\\alpha$', 'α', 'Greek letters'],
-  ['$\\\\begin{matrix}1&2\\\\\\\\3&4\\\\end{matrix}$', '<mtable', 'matrices'],
-  ['$\\\\begin{pmatrix}a&b\\\\\\\\c&d\\\\end{pmatrix}$', '<mo>(</mo>', 'parenthesized matrices'],
-  ['$\\\\begin{aligned}x&=2\\\\\\\\y&=3\\\\end{aligned}$', '<mtable', 'aligned workings'],
-  ['$\\\\begin{cases}x&x>0\\\\\\\\0&x\\\\le0\\\\end{cases}$', '<mtable', 'cases'],
+  ['$\\frac{a}{b}$', '<mfrac>', 'fractions'],
+  ['$\\sqrt{x}$', '<msqrt>', 'square roots'],
+  ['$\\alpha$', 'α', 'Greek letters'],
+  ['$\\begin{matrix}1&2\\\\3&4\\end{matrix}$', '<mtable', 'matrices'],
+  ['$\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$', '<mo>(</mo>', 'parenthesized matrices'],
+  ['$\\begin{aligned}x&=2\\\\y&=3\\end{aligned}$', '<mtable', 'aligned workings'],
+  ['$\\begin{cases}x&x>0\\\\0&x\\le0\\end{cases}$', '<mtable', 'cases'],
 ];
 for (const [input, expected, label] of cases) {
   assert.ok(render(input).includes(expected), label + ' should render expected MathML');
