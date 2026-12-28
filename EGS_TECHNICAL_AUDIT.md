@@ -179,3 +179,14 @@ The fake provider is local to the test process. These checks do not use Groq, a 
 5. Keep the local tutor functional and provide a readable plain-text fallback if mathematical rendering is unavailable.
 
 No UI or rendering code was changed as part of this review. No external scripts, new dependencies, provider activation, merge or deployment were performed.
+
+
+## Local tutor maths rendering implementation (2026-12-28)
+
+- Added a small local renderer inside the existing embedded browser app. It converts supported LaTeX-style delimiters into browser-native MathML; it does not load scripts, stylesheets, fonts or services from a third-party CDN.
+- Tutor messages continue to pass through the existing escaping helper. Only the renderer's own constrained MathML elements are emitted for matched maths expressions; ordinary text remains escaped.
+- Initial supported notation includes inline/display delimiters, fractions, square roots, powers, subscripts, common Greek letters and selected operators. Unsupported commands are shown as escaped text/symbols rather than interpreted as HTML.
+- Added responsive overflow styling for long equations and retained the existing tutor message layout.
+- Static JavaScript syntax checks passed for the complete server bundle and embedded browser app after this change. A focused in-memory check produced MathML output for powers, fractions, roots, subscripts and Greek letters.
+- This is a lightweight first renderer, not full KaTeX/MathJax compatibility. Matrices, aligned equation environments, complex nested LaTeX and all TeX commands are not yet supported. Native MathML display varies by browser; Android device/browser testing remains outstanding.
+- No external dependency, CSP relaxation, provider activation, merge or production deployment was made. Automated GitHub Actions results for this new commit have not yet been confirmed.
