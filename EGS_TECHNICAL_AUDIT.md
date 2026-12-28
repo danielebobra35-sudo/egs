@@ -214,3 +214,33 @@ This section supersedes the earlier pending-CI statement in “Extended tutor ma
 - The tutor equation CSS applies responsive maximum width, horizontal overflow for display equations, and word wrapping in message containers. This is source-level evidence only; it does not prove correct rendering on every Android browser or viewport.
 - Remaining limitations: this is a lightweight subset of TeX, not full LaTeX support. Complex/nested environments, advanced arrays, accessibility behavior and performance on lower-end devices still need review.
 - Actual Android-device testing remains outstanding. No merge, deployment, provider-key configuration or live AI activation was performed.
+
+
+
+## Cross-device compatibility review (2026-12-28)
+
+### Source-level review
+
+- The renderer emits MathML elements (`math`, `mrow`, `mi`, `mn`, `mo`, `mfrac`, `msqrt`, `msup`, `msub`, `mtable`, `mtr`, and `mtd`) rather than relying on an external rendering service.
+- Equation containers have a maximum width and horizontal overflow styling; display equations are block-level and centered. Tutor message text can wrap.
+- The page includes a mobile viewport declaration and safe-area spacing for the bottom navigation. The tutor layout remains part of the existing responsive app.
+- No explicit MathML accessibility label or dedicated assistive-technology test was found in the renderer. Native MathML semantics may be exposed differently by browser/screen-reader combinations, so accessibility must be tested rather than assumed.
+- The renderer handles a useful subset of notation but is not a full TeX parser. In particular, advanced array alignment, nested environments, and combinations of scripts on an already-scripted base are not established as supported.
+
+### Device/browser test matrix — not yet executed
+
+| Target | What to check | Status |
+| --- | --- | --- |
+| User's Android phone, current browser | Inline/display equations, fractions, roots, matrices, scrolling, keyboard overlap | Pending hands-on test |
+| Android Chrome | Same equation set and screen rotation | Pending |
+| Android Firefox | MathML display and screen-reader behavior | Pending |
+| Android WebView / installed-app context, if used | Embedded MathML support and offline behavior | Pending |
+| Desktop Chrome, Firefox and Safari | Layout, equation overflow and copy/read behavior | Pending |
+| Tablet / wide viewport | Tutor panel sizing and navigation layout | Pending |
+
+### Verification boundary
+
+- GitHub Actions push run `52255984656` and pull-request run `52255995339` both completed successfully for the documentation-updated branch head. Each run completed the project validation, maths renderer test, and isolated AI HTTP integration test steps.
+- These are automated code/integration checks on GitHub's Linux runner. They do not emulate Android Chrome, Android WebView, mobile keyboards, touch interaction, screen readers or real device performance.
+- No physical Android device has been controlled or tested remotely in this review. A hands-on test on the user's phone remains required before describing Android compatibility as verified.
+- No code behavior was changed in this compatibility review. No dependency, paid service, provider key, deployment or merge was introduced.
