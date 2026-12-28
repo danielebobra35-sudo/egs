@@ -200,3 +200,17 @@ No UI or rendering code was changed as part of this review. No external scripts,
 - Focused in-memory checks against the embedded renderer confirmed expected MathML structures for matrix, pmatrix, aligned and cases examples, as well as existing fraction/root/power/subscript/Greek notation.
 - The committed Node test script's syntax and test-case escaping were inspected. It has not yet been executed by GitHub Actions in this session; CI result is pending.
 - Still outstanding: actual Android browser rendering, broader TeX coverage (including robust nested environments and complex arrays), accessibility review and performance review on low-end devices.
+
+
+
+## Follow-up maths renderer verification (2026-12-28)
+
+This section supersedes the earlier pending-CI statement in “Extended tutor maths layouts and automated checks”.
+
+- The current pull-request head is `f56ffd43cce1ca148a8dcb6e5600b4e141724da1`.
+- GitHub Actions push run `52255510978` and pull-request run `52255518548` both completed successfully on that head.
+- In both runs, the `npm test` validation, `node scripts/test-math-renderer.js`, and isolated AI HTTP integration test steps completed successfully.
+- The renderer test file includes nested fractions, scripts inside fractions, display equations, math inside matrix cells, escaped text inside math, and malformed matrix input in addition to the basic notation cases.
+- The tutor equation CSS applies responsive maximum width, horizontal overflow for display equations, and word wrapping in message containers. This is source-level evidence only; it does not prove correct rendering on every Android browser or viewport.
+- Remaining limitations: this is a lightweight subset of TeX, not full LaTeX support. Complex/nested environments, advanced arrays, accessibility behavior and performance on lower-end devices still need review.
+- Actual Android-device testing remains outstanding. No merge, deployment, provider-key configuration or live AI activation was performed.
