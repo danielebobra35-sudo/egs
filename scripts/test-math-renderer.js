@@ -37,23 +37,18 @@ assert.ok(app.includes('${renderTutorText(m.t)}'), 'tutor message output should 
 
 // Regression coverage for nested notation, text escaping, and malformed input.
 const edgeCases = [
-  ['$\\\\frac{1}{\\\\frac{2}{3}}
-, '<mfrac>', 'nested fractions'],
-  ['$\\\\frac{a_{i}}{b^{2}}
-, '<msub>', 'nested scripts inside fractions'],
-  ['\\\\[x=\\\\frac{-b}{2a}\\\\]', 'display="block"', 'display equations'],
-  ['$\\\\begin{matrix}\\\\frac{1}{2}&x\\\\\\\\y&z\\\\end{matrix}
-, '<mtable', 'math inside matrix cells'],
+  ['$\\frac{1}{\\frac{2}{3}}$', '<mfrac>', 'nested fractions'],
+  ['$\\frac{a_{i}}{b^{2}}$', '<msub>', 'nested scripts inside fractions'],
+  ['\\[x=\\frac{-b}{2a}\\]', 'display="block"', 'display equations'],
+  ['$\\begin{matrix}\\frac{1}{2}&x\\\\y&z\\end{matrix}$', '<mtable', 'math inside matrix cells'],
 ];
 for (const [input, expected, label] of edgeCases) {
   assert.ok(render(input).includes(expected), label + ' should render');
 }
-const textInjection = render('$\\\\text{<img src=x onerror=alert(1)>}
-);
+const textInjection = render('$\\text{<img src=x onerror=alert(1)>}$');
 assert.ok(textInjection.includes('&lt;img'), 'text inside math must be escaped');
 assert.ok(!textInjection.includes('<img'), 'math text must not emit raw HTML');
-const malformed = render('$\\\\begin{matrix}1&2
-);
+const malformed = render('$\\begin{matrix}1&2$');
 assert.ok(!malformed.includes('<img'), 'malformed maths must not emit raw HTML');
 
 console.log('Tutor maths renderer tests passed (' + cases.length + ' notation cases, edge cases, and HTML escaping).');
