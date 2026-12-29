@@ -22,6 +22,12 @@ services:
         value: "false"
       - key: PAYMENTS_DISABLED
         value: "true"
+      - key: PREVIEW_ACCESS_ENABLED
+        value: "true"
+      - key: PREVIEW_ACCESS_USER
+        value: preview
+      - key: PREVIEW_ACCESS_PASSWORD
+        generateValue: true
       - key: OWNER_EMAIL
         value: preview-owner@example.invalid
       - key: OWNER_CODE
