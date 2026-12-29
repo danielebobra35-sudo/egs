@@ -114,6 +114,7 @@ async function main() {
       AI_DAILY_LIMIT: '70',
       COOKIE_SECURE: 'false',
       SUBSCRIPTIONS_ENFORCED: 'false',
+      PAYMENTS_DISABLED: 'true',
       TRUST_PROXY_HOPS: '0',
     };
     child = spawn(process.execPath, [SERVER_FILE], { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -200,6 +201,7 @@ async function main() {
     const browserScript = await request(base, '/app.js');
     assert.equal(browserScript.status, 200, 'Browser application script should be served');
     assert.equal(browserScript.data.raw.includes('EGS_TEST_ONLY_FAKE_KEY'), false, 'Provider key must not appear in browser JavaScript');
+    assert.equal(browserScript.data.raw.includes('flutterwave.com/pay/pe0qxgwsgfci'), false, 'Standalone browser app must not expose the real payment link');
 
     const translation = await request(base, '/api/learning/ai', {
       method: 'POST', origin, cookie,
@@ -230,6 +232,14 @@ async function main() {
     const config = await request(base, '/api/config');
     assert.equal(config.data.aiEnabled, true, 'AI config should expose enabled status');
     assert.equal(JSON.stringify(config.data).includes('EGS_TEST_ONLY_FAKE_KEY'), false, 'API key must not be exposed by config');
+    assert.equal(config.data.payMode, 'none', 'Disabled preview must advertise no payment method');
+
+    const pay = await request(base, '/api/pay', { method: 'POST', origin, cookie, body: {} });
+    assert.equal(pay.status, 503, 'Preview must block payment creation');
+    const paymentReturn = await request(base, '/api/pay/return?status=successful&transaction_id=123');
+    assert.equal(paymentReturn.status, 503, 'Preview must block payment-return verification');
+    const webhook = await request(base, '/api/webhook', { method: 'POST', body: { data: { id: 123 } } });
+    assert.equal(webhook.status, 503, 'Preview must block Flutterwave webhooks');
 
     console.log('PASS: signed-out access is blocked');
     console.log('PASS: isolated student signup and session');
@@ -240,6 +250,8 @@ async function main() {
     console.log('PASS: tutor and translator HTTP flows with local fake provider');
     console.log('PASS: invalid task, provider 429 and empty response handling');
     console.log('PASS: API config does not expose the provider key');
+    console.log('PASS: preview payment creation, return verification and webhooks are blocked');
+    console.log('PASS: standalone demo does not expose the real Flutterwave payment link');
     console.log('Provider calls made locally: ' + providerCalls);
     console.log('No real AI provider, production database, or live EGS service was used.');
   } finally {
