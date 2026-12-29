@@ -34,6 +34,7 @@ async function request(base, route, options = {}) {
   const response = await fetch(base + route, {
     method: options.method || 'GET',
     headers: {
+      authorization: 'Basic ' + Buffer.from('preview:test-preview-password-32-characters').toString('base64'),
       ...(options.cookie ? { cookie: options.cookie } : {}),
       ...(options.body ? { 'content-type': 'application/json' } : {}),
       ...(options.origin ? { origin: options.origin } : {}),
@@ -115,6 +116,9 @@ async function main() {
       COOKIE_SECURE: 'false',
       SUBSCRIPTIONS_ENFORCED: 'false',
       PAYMENTS_DISABLED: 'true',
+      PREVIEW_ACCESS_ENABLED: 'true',
+      PREVIEW_ACCESS_USER: 'preview',
+      PREVIEW_ACCESS_PASSWORD: 'test-preview-password-32-characters',
       TRUST_PROXY_HOPS: '0',
     };
     child = spawn(process.execPath, [SERVER_FILE], { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -131,6 +135,14 @@ async function main() {
       await wait(100);
     }
     assert.ok(ready, 'EGS test server did not become ready. ' + output);
+
+    const blockedPage = await fetch(base + '/', { signal: AbortSignal.timeout(3000) });
+    assert.equal(blockedPage.status, 401, 'Preview gate must block the website without credentials');
+    assert.match(blockedPage.headers.get('www-authenticate') || '', /^Basic /, 'Preview gate must issue a Basic Auth challenge');
+    const blockedApi = await fetch(base + '/api/config', { signal: AbortSignal.timeout(3000) });
+    assert.equal(blockedApi.status, 401, 'Preview gate must block APIs without credentials');
+    const health = await fetch(base + '/api/health', { signal: AbortSignal.timeout(3000) });
+    assert.equal(health.status, 200, 'Render health check must remain available without credentials');
 
     const origin = base;
     const anonymous = await request(base, '/api/learning/ai', {
@@ -198,7 +210,7 @@ async function main() {
     });
     assert.equal(oversizedContext.status, 422, 'Lesson context beyond the aggregate text limit must be rejected');
 
-    const browserScript = await request(base, '/app.js');
+    const browserScript = await fetch(base + '/app.js', { headers: { authorization: 'Basic ' + Buffer.from('preview:test-preview-password-32-characters').toString('base64') } }).then(async response => ({ status: response.status, data: { raw: await response.text() } }));
     assert.equal(browserScript.status, 200, 'Browser application script should be served');
     assert.equal(browserScript.data.raw.includes('EGS_TEST_ONLY_FAKE_KEY'), false, 'Provider key must not appear in browser JavaScript');
     assert.equal(browserScript.data.raw.includes('flutterwave.com/pay/pe0qxgwsgfci'), false, 'Standalone browser app must not expose the real payment link');
@@ -241,6 +253,8 @@ async function main() {
     const webhook = await request(base, '/api/webhook', { method: 'POST', body: { data: { id: 123 } } });
     assert.equal(webhook.status, 503, 'Preview must block Flutterwave webhooks');
 
+    console.log('PASS: preview Basic Auth blocks website and APIs without credentials');
+    console.log('PASS: preview health check remains public');
     console.log('PASS: signed-out access is blocked');
     console.log('PASS: isolated student signup and session');
     console.log('PASS: tutor history and selected lesson context reach the fake provider');
