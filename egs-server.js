@@ -1052,6 +1052,26 @@ function createApp(cfg) {
     let url;
     try { url = new URL(req.url, 'http://localhost'); } catch { res.writeHead(400); return res.end(); }
     try {
+      // Optional preview-only gate. Keep the platform health probe public.
+      if (cfg.previewAccessEnabled && url.pathname !== '/api/health') {
+        const header = String(req.headers.authorization || '');
+        let suppliedUser = '', suppliedPassword = '';
+        if (header.startsWith('Basic ')) {
+          try {
+            const decoded = Buffer.from(header.slice(6), 'base64').toString('utf8');
+            const split = decoded.indexOf(':');
+            if (split >= 0) { suppliedUser = decoded.slice(0, split); suppliedPassword = decoded.slice(split + 1); }
+          } catch {}
+        }
+        const equalSecret = (a, b) => {
+          const left = Buffer.from(String(a)); const right = Buffer.from(String(b));
+          return left.length === right.length && crypto.timingSafeEqual(left, right);
+        };
+        if (!equalSecret(suppliedUser, cfg.previewAccessUser) || !equalSecret(suppliedPassword, cfg.previewAccessPassword)) {
+          res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="EGS preview", charset="UTF-8"', 'Cache-Control': 'no-store' });
+          return res.end('Preview access required');
+        }
+      }
       if (url.pathname.startsWith('/api/')) await api(req, res, url);
       else serveStatic(req, res, url.pathname);
     } catch (e) {
@@ -1125,6 +1145,9 @@ function loadConfig(env = process.env, o = {}) {
     flwHash: env.FLUTTERWAVE_WEBHOOK_HASH || '',
     flwPlan: env.FLUTTERWAVE_PAYMENT_PLAN_ID || '',
     paymentsDisabled: String(env.PAYMENTS_DISABLED || 'false').toLowerCase() === 'true',
+    previewAccessEnabled: String(env.PREVIEW_ACCESS_ENABLED || 'false').toLowerCase() === 'true',
+    previewAccessUser: String(env.PREVIEW_ACCESS_USER || ''),
+    previewAccessPassword: String(env.PREVIEW_ACCESS_PASSWORD || ''),
     flwLink: String(env.PAYMENTS_DISABLED || 'false').toLowerCase() === 'true' ? '' : (env.FLUTTERWAVE_PAYMENT_LINK || 'https://flutterwave.com/pay/pe0qxgwsgfci'),   // Preview mode can disable every payment path.
     flwBase: env.FLUTTERWAVE_BASE_URL || 'https://api.flutterwave.com/v3',
     resendKey: env.RESEND_API_KEY || '',
@@ -1146,6 +1169,10 @@ function loadConfig(env = process.env, o = {}) {
   if (c.promoPepper.length < 32) problems.push('PROMO_PEPPER must be at least 32 characters');
   if (c.sessionSecret.length < 32) problems.push('SESSION_SECRET must be at least 32 characters');
   if (c.ownerCode && c.ownerCode.length < 10) problems.push('OWNER_CODE must be at least 10 characters');
+  if (c.previewAccessEnabled) {
+    if (!c.previewAccessUser || c.previewAccessUser.length > 64) problems.push('PREVIEW_ACCESS_USER must be 1-64 characters when preview access is enabled');
+    if (c.previewAccessPassword.length < 24) problems.push('PREVIEW_ACCESS_PASSWORD must be at least 24 characters when preview access is enabled');
+  }
   if (c.aiApiKey) {
     try {
       const aiUrl = new URL(c.aiBaseUrl);
