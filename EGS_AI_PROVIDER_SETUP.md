@@ -28,7 +28,7 @@ These are supported by the server:
 - `AI_MODEL`: defaults to `openai/gpt-oss-120b`.
 - `AI_DAILY_LIMIT`: defaults to 70 and is clamped to 1–90.
 
-The Render blueprint now declares an optional `AI_API_KEY` with `sync: false`; it does not contain an actual key. No API key has been created, requested, copied, or committed as part of this code change.
+The production Render blueprint intentionally does not declare AI provider settings, so synchronising the blueprint cannot silently introduce AI configuration to the existing production service. If AI is approved later, configure the provider variables separately in the hosting dashboard after a privacy and cost review. No API key has been created, requested, copied, or committed as part of this code change.
 
 ## Activation steps (not yet performed)
 
