@@ -70,12 +70,11 @@ try {
   const preserved = upgradeDb.prepare(
     'SELECT email, name, role, created_at FROM users WHERE id = ?'
   ).get(userId);
-  assert.deepEqual(preserved, {
-    email,
-    name: 'Existing Student',
-    role: 'student',
-    created_at: createdAt,
-  }, 'AI migration must preserve existing student account fields');
+  assert.ok(preserved, 'Existing student account must still exist after the AI migration');
+  assert.equal(preserved.email, email, 'AI migration must preserve the student email');
+  assert.equal(preserved.name, 'Existing Student', 'AI migration must preserve the student name');
+  assert.equal(preserved.role, 'student', 'AI migration must preserve the student role');
+  assert.equal(preserved.created_at, createdAt, 'AI migration must preserve the account creation date');
   const usageTable = upgradeDb.prepare(
     "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'ai_usage_daily'"
   ).get();
