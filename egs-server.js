@@ -269,9 +269,10 @@ function createApp(cfg) {
     if (cfg.onMail) { cfg.onMail({ to, subject, body }); return; }   // test hook; never set in production
     if (cfg.resendKey && cfg.mailFrom) {
       try {
-        await fetch('https://api.resend.com/emails', { method: 'POST', signal: AbortSignal.timeout(10000),
+        const response = await fetch('https://api.resend.com/emails', { method: 'POST', signal: AbortSignal.timeout(10000),
           headers: { Authorization: 'Bearer ' + cfg.resendKey, 'Content-Type': 'application/json' },
           body: JSON.stringify({ from: cfg.mailFrom, to, subject, text: body }) });
+        if (!response.ok) console.error('mail provider rejected password-reset email (HTTP ' + response.status + ').');
       } catch (e) { console.error('mail failed:', e.message); }
     } else if (!cfg.production && !cfg.quiet) console.log('[dev mail]', to, subject, '\n' + body);
     else console.error('Password reset requested but RESEND_API_KEY / MAIL_FROM are not configured.');
