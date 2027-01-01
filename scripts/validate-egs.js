@@ -47,8 +47,47 @@ try {
   db.prepare('DELETE FROM users WHERE id = ?').run(userId);
   const remaining = db.prepare('SELECT COUNT(*) AS n FROM ai_usage_daily').get().n;
   assert.equal(remaining, 0, 'AI usage rows must cascade when a user is deleted');
-
-  console.log('EGS validation passed: server syntax, browser syntax, AI routes, translator wiring and SQLite migrations.');
 } finally {
   db.close();
 }
+
+// Upgrade-safety check: apply the new AI migration to a database that already
+// has the original EGS schema and a student account. Existing account data
+// must survive unchanged; the new usage table must start empty.
+const upgradeDb = new DatabaseSync(':memory:');
+try {
+  upgradeDb.exec('PRAGMA foreign_keys = ON');
+  upgradeDb.exec(embedded.migrations['001_init.sql']);
+  upgradeDb.exec(embedded.migrations['002_platform.sql']);
+  const email = 'existing-student@example.test';
+  const createdAt = '2026-12-20T10:00:00.000Z';
+  const userId = Number(upgradeDb.prepare(
+    "INSERT INTO users(email, name, role, created_at) VALUES (?, ?, 'student', ?)"
+  ).run(email, 'Existing Student', createdAt).lastInsertRowid);
+
+  upgradeDb.exec(embedded.migrations['003_ai_usage.sql']);
+
+  const preserved = upgradeDb.prepare(
+    'SELECT email, name, role, created_at FROM users WHERE id = ?'
+  ).get(userId);
+  assert.deepEqual(preserved, {
+    email,
+    name: 'Existing Student',
+    role: 'student',
+    created_at: createdAt,
+  }, 'AI migration must preserve existing student account fields');
+  const usageTable = upgradeDb.prepare(
+    "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'ai_usage_daily'"
+  ).get();
+  assert.ok(usageTable, 'AI usage table should be added to an existing EGS database');
+  assert.equal(
+    upgradeDb.prepare('SELECT COUNT(*) AS n FROM ai_usage_daily').get().n,
+    0,
+    'AI migration must not create or alter historical student usage'
+  );
+  console.log('PASS: AI migration preserves an existing student account and adds an empty usage table.');
+} finally {
+  upgradeDb.close();
+}
+
+console.log('EGS validation passed: server syntax, browser syntax, AI routes, translator wiring, fresh migrations and existing-database upgrade safety.');
