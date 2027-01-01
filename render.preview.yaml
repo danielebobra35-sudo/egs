@@ -1,0 +1,38 @@
+# Separate, disposable EGS preview. Do not replace render.yaml.
+services:
+  - type: web
+    name: egs-preview
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node egs-server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.14.0
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /tmp/egs-preview-data
+      - key: FILES_DIR
+        value: /tmp/egs-preview-files
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: SUBSCRIPTIONS_ENFORCED
+        value: "false"
+      - key: PAYMENTS_DISABLED
+        value: "true"
+      - key: PREVIEW_ACCESS_ENABLED
+        value: "true"
+      - key: PREVIEW_ACCESS_USER
+        value: preview
+      - key: PREVIEW_ACCESS_PASSWORD
+        generateValue: true
+      - key: OWNER_EMAIL
+        value: preview-owner@example.invalid
+      - key: OWNER_CODE
+        generateValue: true
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: PROMO_PEPPER
+        generateValue: true

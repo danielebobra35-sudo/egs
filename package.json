@@ -2,6 +2,11 @@
   "name": "egs",
   "version": "2.0.0",
   "private": true,
-  "scripts": { "start": "node egs-server.js" },
-  "engines": { "node": ">=22.13.0" }
+  "scripts": {
+    "start": "node egs-server.js",
+    "test": "node scripts/validate-egs.js"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
 }
